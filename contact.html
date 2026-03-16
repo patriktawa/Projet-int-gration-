@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact - TAWA PATRIK VALERE</title>
+
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=DM+Sans:wght@300;400;500&family=Bebas+Neue&display=swap" rel="stylesheet"/>
+
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --gold: #C9A96E; --gold-light: #E8C98A;
+  --deep: #0A0A0F; --card: #141420; --card2: #0E0E1A;
+  --border: rgba(201,169,110,0.18);
+  --text: #F0EDE8; --muted: #8A8A9A;
+}
+
+body {
+  background: var(--deep);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  cursor: none;
+  overflow-x: hidden;
+}
+
+/* CURSOR */
+.cursor { position: fixed; width: 10px; height: 10px; background: var(--gold); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: transform .15s ease; }
+.cursor-ring { position: fixed; width: 38px; height: 38px; border: 1px solid rgba(201,169,110,0.45); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: width .3s, height .3s; }
+
+/* NOISE */
+body::before {
+  content:''; position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 1000; opacity: 0.35;
+}
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+  padding: 22px 7vw;
+  display: flex; justify-content: space-between; align-items: center;
+  background: rgba(10,10,15,0.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-back {
+  display: flex; align-items: center; gap: 10px;
+  color: var(--gold); font-size: 11px; letter-spacing: 0.22em;
+  text-transform: uppercase; text-decoration: none; cursor: none;
+  transition: gap .3s;
+}
+.nav-back:hover { gap: 16px; }
+.nav-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 600; }
+.nav-logo em { font-style: italic; color: var(--gold); }
+.nav-tag { background: rgba(201,169,110,0.08); border: 1px solid var(--border); padding: 5px 14px; font-size: 9px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold); }
+
+/* HEADER */
+header {
+  padding: 130px 7vw 60px;
+  position: relative; overflow: hidden;
+  background: linear-gradient(160deg, #0A0A0F 0%, #0D0D1C 60%, #0A0A0F 100%);
+  border-bottom: 1px solid var(--border);
+}
+.header-glow {
+  position: absolute; right: -60px; top: -80px;
+  width: 550px; height: 550px;
+  background: radial-gradient(circle, rgba(201,169,110,0.055) 0%, transparent 65%);
+  pointer-events: none;
+}
+.header-eyebrow {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 18px;
+  opacity: 0; animation: fadeUp .7s ease .2s forwards;
+}
+.eyebrow-line { width: 26px; height: 1px; background: var(--gold); }
+.eyebrow-text { font-size: 10px; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold); font-weight: 500; }
+
+.header-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.5rem, 5vw, 5rem);
+  font-weight: 300; line-height: 1.0; margin-bottom: 28px;
+  opacity: 0; animation: fadeUp .9s ease .35s forwards;
+}
+.header-title em { font-style: italic; color: var(--gold); }
+
+.header-info {
+  display: flex; flex-wrap: wrap; gap: 14px;
+  opacity: 0; animation: fadeUp .8s ease .5s forwards;
+}
+.info-pill {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 20px;
+  background: var(--card2); border: 1px solid var(--border);
+  transition: border-color .3s;
+}
+.info-pill:hover { border-color: rgba(201,169,110,0.4); }
+.info-pill .pdot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+.info-pill span { font-size: 13px; color: var(--muted); }
+.info-pill strong { color: var(--text); font-weight: 500; }
+
+/* BUTTONS */
+.buttons {
+  display: flex; justify-content: center;
+  flex-wrap: wrap; gap: 16px;
+  padding: 50px 7vw 30px;
+  opacity: 0; animation: fadeUp .8s ease .65s forwards;
+}
+.btn {
+  padding: 15px 36px;
+  border: none; cursor: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px; font-weight: 500;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  transition: transform .3s, box-shadow .3s;
+}
+.btn:hover { transform: translateY(-3px); }
+
+.btn-yes {
+  background: linear-gradient(135deg, var(--gold), #A07840);
+  color: #0A0A0F;
+}
+.btn-yes:hover { box-shadow: 0 16px 48px rgba(201,169,110,0.3); }
+
+.btn-no {
+  background: transparent;
+  border: 1px solid rgba(220,80,80,0.4);
+  color: #EF9A9A;
+}
+.btn-no:hover { border-color: rgba(220,80,80,0.8); }
+
+.btn-stop {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+.btn-stop:hover { border-color: var(--gold); color: var(--gold); }
+
+/* MAP */
+#map {
+  height: 520px;
+  width: 90%;
+  margin: 10px auto 60px;
+  border: 1px solid var(--border);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  display: block;
+}
+
+/* Leaflet popup sombre */
+.leaflet-popup-content-wrapper {
+  background: #141420 !important;
+  border: 1px solid rgba(201,169,110,0.25) !important;
+  border-radius: 0 !important;
+  color: #F0EDE8 !important;
+}
+.leaflet-popup-tip { background: #141420 !important; }
+
+/* FOOTER */
+footer {
+  background: #07070F;
+  padding: 32px 7vw;
+  border-top: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+}
+.f-brand { font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; }
+.f-brand em { font-style: italic; color: var(--gold); }
+.f-copy { font-size: 10px; color: var(--muted); letter-spacing: 0.1em; }
+
+/* ANIMATIONS */
+@keyframes fadeUp { from{opacity:0;transform:translateY(24px);} to{opacity:1;transform:translateY(0);} }
+
+@media(max-width: 768px) {
+  #map { height: 400px; width: 95%; }
+  .btn { width: 80%; text-align: center; }
+  .header-info { flex-direction: column; }
+  .buttons { flex-direction: column; align-items: center; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="nav-back">
+    <svg width="13" height="10" viewBox="0 0 13 10" fill="none"><path d="M5 1L1 5M1 5L5 9M1 5H12" stroke="#C9A96E" stroke-width="1.2" stroke-linecap="round"/></svg>
+    Retour
+  </a>
+  <div class="nav-logo">Tawa Patrik <em>Valere</em></div>
+  <div class="nav-tag">GSI 2 · IUC</div>
+</nav>
+
+<!-- HEADER -->
+<header>
+  <div class="header-glow"></div>
+  <div class="header-eyebrow">
+    <div class="eyebrow-line"></div>
+    <span class="eyebrow-text">Nous Contacter · Géolocalisation</span>
+  </div>
+  <h1 class="header-title">Nos <em>Coordonnées</em></h1>
+  <div class="header-info">
+    <div class="info-pill">
+      <div class="pdot"></div>
+      <span>✉ &nbsp;<strong>patriktawa12@icloud.com</strong></span>
+    </div>
+    <div class="info-pill">
+      <div class="pdot"></div>
+      <span>👤 &nbsp;<strong>TAWA PATRIK VALERE</strong></span>
+    </div>
+    <div class="info-pill">
+      <div class="pdot"></div>
+      <span>Filière : <strong>Génie des Systèmes Informatiques (GSI)</strong></span>
+    </div>
+    <div class="info-pill">
+      <div class="pdot"></div>
+      <span>🏛 &nbsp;Institut Universitaire de la Côte · <strong>IUC AKWA, Douala</strong></span>
+    </div>
+  </div>
+</header>
+
+<!-- BOUTONS -->
+<div class="buttons">
+  <button class="btn btn-yes" onclick="activerLocalisation()">
+    ◉ &nbsp;Se Localiser (Tracking)
+  </button>
+  <button class="btn btn-no" onclick="refuserLocalisation()">
+    ✕ &nbsp;Ne Pas Se Localiser
+  </button>
+  <button class="btn btn-stop" onclick="arreterTracking()">
+    ◼ &nbsp;Arrêter le Tracking
+  </button>
+</div>
+
+<!-- MAP -->
+<div id="map"></div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="f-brand">Tawa Patrik <em>Valere</em></div>
+  <div class="f-copy">© 2025 · Projet Intégration des Services · IUC AKWA</div>
+</footer>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+// ─── CURSOR ───
+const cur = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e=>{ mx=e.clientX; my=e.clientY; cur.style.left=mx+'px'; cur.style.top=my+'px'; });
+(function ar(){ rx+=(mx-rx)*.12; ry+=(my-ry)*.12; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(ar); })();
+document.querySelectorAll('a,button').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ cur.style.transform='translate(-50%,-50%) scale(2)'; ring.style.width='56px'; ring.style.height='56px'; });
+  el.addEventListener('mouseleave',()=>{ cur.style.transform='translate(-50%,-50%) scale(1)'; ring.style.width='38px'; ring.style.height='38px'; });
+});
+
+// ─── MAP (code original inchangé) ───
+let map = L.map('map').setView([0,0], 2);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+
+let marker;
+let watchID;
+
+function activerLocalisation(){
+  if(navigator.geolocation){
+    watchID = navigator.geolocation.watchPosition(
+      function(position){
+        let lat = position.coords.latitude;
+        let lng = position.coords.longitude;
+        map.setView([lat,lng], 16);
+        if(marker){
+          marker.setLatLng([lat,lng]);
+        } else {
+          marker = L.marker([lat,lng])
+            .addTo(map)
+            .bindPopup("Vous êtes ici")
+            .openPopup();
+        }
+      },
+      function(error){
+        alert("Erreur : " + error.message);
+      },
+      {
+        enableHighAccuracy: true,
+        maximumAge: 0,
+        timeout: 5000
+      }
+    );
+  } else {
+    alert("La géolocalisation n'est pas supportée.");
+  }
+}
+
+function arreterTracking(){
+  if(watchID){
+    navigator.geolocation.clearWatch(watchID);
+    alert("Tracking arrêté.");
+  }
+}
+
+function refuserLocalisation(){
+  alert("Vous avez choisi de ne pas vous localiser.");
+}
+</script>
+
+</body>
+</html>
